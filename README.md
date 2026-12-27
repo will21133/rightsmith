@@ -47,9 +47,9 @@ rightsmith report path/to/game --out report.html
 
 ## Install
 
-From the [download page](https://github.com/will21133/rightsmith/releases), take `arm64.dmg` for a Mac with an M-series chip, `x86_64.dmg` for a Mac with Intel, or `x64-setup.exe` for Windows 10 or 11. The first start brings a warning, because I have not bought a developer certificate. Mac: **System Settings → Privacy & Security → Open Anyway**. Windows: **More info → Run anyway**.
+From the [download page](https://github.com/will21133/rightsmith/releases), take `arm64.dmg` for a Mac with an M-series chip, `x86_64.dmg` for a Mac with Intel, or `x64-setup.exe` for Windows 10 or 11. For Linux there is a `.deb` (Ubuntu 22.04 or newer) and an `.AppImage`. The first start brings a warning, because I have not bought a developer certificate. Mac: **System Settings → Privacy & Security → Open Anyway**. Windows: **More info → Run anyway**.
 
-For the command line, or on Linux, use the source with Node.js 22.18 or newer:
+For the command line, use the source with Node.js 22.18 or newer:
 
 ```bash
 git clone https://github.com/will21133/rightsmith.git

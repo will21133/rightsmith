@@ -48,9 +48,9 @@ rightsmith report 游戏文件夹 --out report.html
 
 ## 安装
 
-在[下载页](https://github.com/will21133/rightsmith/releases)选文件：M 系列芯片的 Mac 用 `arm64.dmg`，Intel 的 Mac 用 `x86_64.dmg`，Windows 10 / 11 用 `x64-setup.exe`。第一次打开时系统会警告，因为我没有买开发者证书：Mac 到“系统设置 → 隐私与安全性”点“仍要打开”，Windows 点“更多信息 → 仍要运行”。
+在[下载页](https://github.com/will21133/rightsmith/releases)选文件：M 系列芯片的 Mac 用 `arm64.dmg`，Intel 的 Mac 用 `x86_64.dmg`，Windows 10 / 11 用 `x64-setup.exe`，Linux 有 `.deb`（Ubuntu 22.04 或更新）和 `.AppImage`。第一次打开时系统会警告，因为我没有买开发者证书：Mac 到“系统设置 → 隐私与安全性”点“仍要打开”，Windows 点“更多信息 → 仍要运行”。
 
-想用命令行，或者在 Linux 上用，请从源码运行，需要 Node.js 22.18 或更新版本：
+想用命令行，请从源码运行，需要 Node.js 22.18 或更新版本：
 
 ```bash
 git clone https://github.com/will21133/rightsmith.git
