@@ -4,6 +4,8 @@ import { dirname } from 'node:path';
 import { randomBytes } from 'node:crypto';
 import { emptyLedger, ledgerSchema, parseLedger, UserError, type Game, type Ledger, type Rec, type RecordInput } from '../core/model.ts';
 
+/** Windows says this while a virus scanner or another program still holds the file for a moment. */
+const held = (e: unknown) => ['EPERM', 'EACCES', 'EBUSY'].includes((e as NodeJS.ErrnoException).code ?? '');
 const pause = (ms: number) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
 
 export type Op =
@@ -55,7 +57,7 @@ export class LedgerFile {
         mkdirSync(lock);
         break;
       } catch (e) {
-        if ((e as NodeJS.ErrnoException).code !== 'EEXIST') throw new UserError(`The records cannot be saved in ${dirname(this.path)}: no permission to write there.`, `无法在 ${dirname(this.path)} 保存台账：没有写入权限。`);
+        if ((e as NodeJS.ErrnoException).code !== 'EEXIST' && !(held(e) && process.platform === 'win32' && Date.now() - t0 < 3000)) throw new UserError(`The records cannot be saved in ${dirname(this.path)}: no permission to write there.`, `无法在 ${dirname(this.path)} 保存台账：没有写入权限。`);
         try {
           if (Date.now() - statSync(lock).mtimeMs > 10_000) rmdirSync(lock);
         } catch {
@@ -85,12 +87,18 @@ export class LedgerFile {
       const tmp = `${this.path}.${randomBytes(4).toString('hex')}.tmp`;
       writeFileSync(tmp, `${JSON.stringify(ledger, null, 2)}\n`);
       if (this.exists()) copyFileSync(this.path, `${this.path}.bak`);
-      try {
-        renameSync(tmp, this.path);
-      } catch (e) {
-        rmSync(tmp, { force: true });
-        throw e;
-      }
+      for (let n = 0; ; n++)
+        try {
+          renameSync(tmp, this.path);
+          break;
+        } catch (e) {
+          if (held(e) && process.platform === 'win32' && n < 60) {
+            pause(50);
+            continue;
+          }
+          rmSync(tmp, { force: true });
+          throw e;
+        }
       rmSync(`${this.path}.bak`, { force: true });
       return { ledger, ids };
     });

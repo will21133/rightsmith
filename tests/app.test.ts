@@ -1,5 +1,6 @@
 // The records, the service, the MCP server and the command line, each as it is used: over HTTP, over stdio, as a process.
 import { after, before, test } from 'node:test';
+import { pathToFileURL } from 'node:url';
 import assert from 'node:assert/strict';
 import { execFile, spawn } from 'node:child_process';
 import { appendFileSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
@@ -94,7 +95,7 @@ test('one record for thousands of files stays quick', async () => {
 });
 test('two programs change the records at once and nothing is lost', async () => {
   const g = game('race');
-  const code = `import('${join(ROOT, 'app/session.ts')}').then(async({Session})=>{const s=new Session(process.argv[1]);for(let i=0;i<15;i++)s.change({op:'add',by:'person',records:[{files:['f'+process.argv[2]+'-'+i],kind:'own'}]})})`;
+  const code = `import('${pathToFileURL(join(ROOT, 'app/session.ts')).href}').then(async({Session})=>{const s=new Session(process.argv[1]);for(let i=0;i<15;i++)s.change({op:'add',by:'person',records:[{files:['f'+process.argv[2]+'-'+i],kind:'own'}]})})`;
   await Promise.all([1, 2, 3].map((n) => new Promise<void>((ok, no) => spawn(process.execPath, ['-e', code, g, String(n)], { env: process.env, stdio: 'inherit' }).on('exit', (c) => (c ? no(new Error(String(c))) : ok())))));
   assert.equal(new Session(g).file.read().records.length, 45);
   assert.deepEqual(readdirSync(g).filter((x) => /lock|tmp|bak/.test(x)), []);
