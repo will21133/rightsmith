@@ -1,4 +1,4 @@
-# Rightsmith
+# Rightsmith: check the rights to your game's assets
 
 Your game is nearly done. Where did `hit_03.ogg` come from, and may you sell a game with it?
 

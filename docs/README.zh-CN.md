@@ -1,4 +1,4 @@
-# Rightsmith
+# Rightsmith：游戏素材版权检查
 
 游戏快做完了。`hit_03.ogg` 是从哪里来的？带着它能卖吗？
 
