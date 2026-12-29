@@ -1,7 +1,7 @@
 // The records about a game's assets: where each comes from and what its licence allows. Kept as one readable file in the game's folder.
 import { z } from 'zod';
 
-export const APP_VERSION = '0.1.3';
+export const APP_VERSION = '0.1.4';
 export const LEDGER = 'rightsmith.json';
 
 /** A message in both languages. */
