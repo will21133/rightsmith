@@ -58,7 +58,7 @@ npm run app        # opens http://127.0.0.1:6088
 npm link           # makes the command "rightsmith" available
 ```
 
-Everything runs on your computer. The program itself sends nothing anywhere; an AI assistant sends what it reads to its own service.
+Everything runs on your computer. The program itself sends nothing anywhere. If you ask it to check for a new version, it asks GitHub for the version number; an AI assistant sends what it reads to its own service.
 
 ## Engines
 
