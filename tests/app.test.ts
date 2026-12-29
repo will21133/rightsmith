@@ -93,6 +93,7 @@ test('one record for thousands of files stays quick', async () => {
   assert.ok(r.data.overview.counts.ok >= 4000);
   assert.ok(Date.now() - t < 5000, `${Date.now() - t} ms`);
 });
+test('a connection is never closed for being idle: the program may just have been busy', () => assert.equal(server.keepAliveTimeout, 0));
 test('two programs change the records at once and nothing is lost', async () => {
   const g = game('race');
   const code = `import('${pathToFileURL(join(ROOT, 'app/session.ts')).href}').then(async({Session})=>{const s=new Session(process.argv[1]);for(let i=0;i<15;i++)s.change({op:'add',by:'person',records:[{files:['f'+process.argv[2]+'-'+i],kind:'own'}]})})`;

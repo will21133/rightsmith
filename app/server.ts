@@ -226,7 +226,7 @@ export function makeServer(port: number) {
     },
   };
 
-  return createServer(async (req, res) => {
+  const server = createServer(async (req, res) => {
     try {
       const host = req.headers.host ?? '';
       if (!hosts.has(host)) return send(res, 403, { error: 'Forbidden host' });
@@ -253,4 +253,8 @@ export function makeServer(port: number) {
       send(res, 500, { error: `Unexpected error: ${e?.message ?? e}`, zh: `意外错误：${e?.message ?? e}` });
     }
   });
+  // A large game can keep this program busy for longer than the usual 5 seconds. It must not take the connection
+  // for idle then and drop a request that has just come in.
+  server.keepAliveTimeout = 0;
+  return server;
 }
