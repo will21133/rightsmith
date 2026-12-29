@@ -2,6 +2,7 @@
 // - Checks the Host header (DNS rebinding) and the Origin of every request.
 // - Changes must be JSON, which forms of other websites cannot send.
 // - Files are served only if the last scan of an opened game lists them.
+import { updates } from './update.ts';
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import { appendFileSync, createReadStream, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
@@ -141,8 +142,10 @@ export function makeServer(port: number) {
       });
     });
 
+  const update = updates('rightsmith', APP_VERSION, home());
   type Handler = (b: any) => Promise<unknown> | unknown;
   const POST: Record<string, Handler> = {
+    '/api/update': (b) => (typeof b.auto === 'boolean' ? update.setAuto(b.auto) : b.open === true ? (open(update.page), update.get()) : update.check()),
     '/api/open': async (b) => {
       const s = get(b.folder);
       const r = await state(s, true);
@@ -234,6 +237,7 @@ export function makeServer(port: number) {
       const site = req.headers['sec-fetch-site'];
       if (url.pathname.startsWith('/api/') && (site === 'cross-site' || site === 'same-site')) return send(res, 403, { error: 'Forbidden origin' });
       if (get_) {
+        if (url.pathname === '/api/update') return send(res, 200, await update.get());
         if (url.pathname === '/api/info') return send(res, 200, { version: APP_VERSION, desktop: process.env.RIGHTSMITH_DESKTOP === '1', recent: recent(), licenses: LICENSES, mcp: { command: process.execPath, args: [MCP_ENTRY] } });
         if (url.pathname === '/api/file') return await preview(req, res, url);
         if (url.pathname.startsWith('/api/')) return send(res, 404, { error: 'Not found' });
